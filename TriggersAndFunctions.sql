@@ -17,7 +17,7 @@ Go;
 
 				-- Sum of all Question Degrees (that is option or not option) in the Exam 
 
-create function GetAllQuestionsDegrees(@ExamID int) --  compare result student with it
+create function GetAllQuestionsDegrees(@ExamID int)
 returns int
 begin
 	declare @result int

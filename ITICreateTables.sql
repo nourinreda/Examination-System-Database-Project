@@ -28,7 +28,7 @@ use ITIDatabase
 
 	-------------- Users -----------------
 Alter table Users
-Add constraint UserRoleCheck check(U_Role in ('db_Admin','T_Mgr','Stu','Ins')) -- ########
+Add constraint UserRoleCheck check(U_Role in ('db_Admin','T_Mgr','Stu','Ins'))
 
 
 Create table Users
@@ -39,9 +39,9 @@ U_Pass varchar(20),
 U_Role varchar(30)
 
 Constraint User_PK Primary Key(U_Name),
---Constraint UserName_Uniquness Unique(U_Name),
+
 Constraint UserPass_length check(Len(U_Pass)>=6),
-constraint UserRoleCheck check(U_Role in ('db_Admin','T_Mgr','Stu','Ins')) -- ########
+constraint UserRoleCheck check(U_Role in ('db_Admin','T_Mgr','Stu','Ins')) 
 )
 
 		--------------------- Branch ------------------
@@ -52,7 +52,7 @@ Create table Branch
 	Location varchar(50),
 
 	Constraint Branch_PK Primary Key(ID),
-	--Constraint BranchName_Uniquness Unique(Name),
+	
 )
 
 
@@ -74,7 +74,7 @@ CREATE TABLE Track
 
     CONSTRAINT Track_PK PRIMARY KEY(ID),
     CONSTRAINT Track_Dept_FK FOREIGN KEY(Dept_ID) REFERENCES Department(ID)
-	on Update cascade -- #########
+	on Update cascade 
 	on Delete set null
 ) 
 
@@ -87,7 +87,7 @@ CREATE TABLE Intake
     End_Date DATE,
 
     CONSTRAINT Intake_PK PRIMARY KEY(ID),
-	Constraint Intake_Date_Check check(Start_Date < End_Date) -- ###########
+	Constraint Intake_Date_Check check(Start_Date < End_Date)
 )
 
 		 ------------- Enrollment ----------------
@@ -100,13 +100,13 @@ CREATE TABLE Enrollment
 
     CONSTRAINT Enroll_PK PRIMARY KEY(ID),
     CONSTRAINT Enroll_Branch_FK FOREIGN KEY(Branch_ID) REFERENCES Branch(ID)
-		on Delete cascade -- ########
+		on Delete cascade 
 		on update cascade,
     CONSTRAINT Enroll_Track_FK FOREIGN KEY(Track_ID) REFERENCES Track(ID)
-		on Delete cascade -- #########
+		on Delete cascade 
 		on update cascade,
     CONSTRAINT Enroll_Intake_FK FOREIGN KEY(Intake_ID) REFERENCES Intake(ID)
-		on Delete cascade -- #########
+		on Delete cascade 
 		on update cascade
 ) 
 
@@ -117,17 +117,17 @@ CREATE TABLE Student
     Name VARCHAR(50),
     Email VARCHAR(100),
     Phone VARCHAR(20),
-    S_User_Name varchar(15), -- ######## instead of U_ID
+    S_User_Name varchar(15), 
     Enrollment_ID INT,
 
     CONSTRAINT Student_PK PRIMARY KEY(ID),
     CONSTRAINT Student_User_FK FOREIGN KEY(S_User_Name) REFERENCES Users(U_Name)
-		on Delete set null -- ###
+		on Delete set null 
 		on Update cascade, 
     CONSTRAINT Student_Enroll_FK FOREIGN KEY(Enrollment_ID) REFERENCES Enrollment(ID)
 		on Delete cascade
 		on Update cascade,	
-	Constraint Student_Email_Unique unique(Email) -- #######
+	Constraint Student_Email_Unique unique(Email) 
 ) 
 
 		------------- Instructor ---------------
@@ -192,12 +192,11 @@ CREATE TABLE Question
     ID INT IDENTITY(1,1),
     Q_Text VARCHAR(255),
     Type VARCHAR(20),
-   -- Mark INT, -- need to delete
-    Correct_Answer VARCHAR(10), --## size
-    --Best_Accepted_Answer VARCHAR(1000), --## size
+
+    Correct_Answer VARCHAR(10),
 
     CONSTRAINT Question_PK PRIMARY KEY(ID),
-	Constraint Question_Type check(Type in ('ch','TF')) --##### ch --> choose, TF--> True or False, QT--> Queston Text 
+	Constraint Question_Type check(Type in ('ch','TF')) 
 )
 
 		---------------- choice -------------------
@@ -206,18 +205,16 @@ Create TABLE Choice
 (
     ID INT IDENTITY(1,1), 
     Choice_Text VARCHAR(255),
-   -- Is_Correct BIT,
+
     Question_ID INT, 
-	choice_order char, -- ####################
+	choice_order char, 
 
     CONSTRAINT Choice_PK PRIMARY KEY(ID,Question_ID),
     CONSTRAINT Choice_Q_FK FOREIGN KEY(Question_ID) REFERENCES Question(ID)
-	on Update Cascade -- ##########
+	on Update Cascade
 	on Delete Cascade
 	
-			-- ******** Is-Correct Constraint *******
-	-- check that QuestionID has at least one Is_Correct be true &&
-	-- Question_ID has at least 2 choices and less than or equal 5 choices
+		
 
 ) 
 
@@ -283,8 +280,7 @@ CREATE TABLE Student_Exam
     CONSTRAINT SE_Exam_FK FOREIGN KEY(Exam_ID) REFERENCES Exam(ID)
 		on Delete cascade
 		on Update cascade
-		------------ Result --------------
-		--Result = StudentID , ExamID ,Each Question 
+	 
 	
 ) ON FG_Secondary
 
@@ -306,12 +302,7 @@ CREATE TABLE Student_Question
 		on Delete cascade
 		on Update cascade
 	
-	-- ************ Answer *************** does has constraint or not
-	--- if Question  not option ---> Answer shouldn't be null
-	--- if Question Type is True or false -----> Answer should be T or F
-	--- if Question Type is choose -----> Answer should be at least one choice 
-							--- OR
-				--Keep it without constraint , and just minus the Q-degree
+	
 ) ON FG_Secondary
 
 		-------------------------- Course_Question -------------------
@@ -378,33 +369,7 @@ CREATE TABLE Teaching_Exam_Question
 
 
 
-	--	================== Functions =================
--- Sum of all Not option Question Degrees
-
-
-Go;
-create function GetNotOptionQuestionsDegrees(@ExamID int) -- compare this with min and max degree in course
-returns int
-begin
-	declare @result int
-	select @result=sum(Question_Degree)
-	from Teaching_Exam_Question teq 
-	where teq.Exam_ID=@ExamID and  teq.Allowing_Option=0;
-
-	return @result
-end
-
-Go;
-create function GetAllQuestionsDegrees(@ExamID int) --  compare result student with it
-returns int
-begin
-	declare @result int
-	select @result=sum(Question_Degree)
-	from Teaching_Exam_Question teq 
-	where teq.Exam_ID=@ExamID;
-
-	return @result
-end
+	
 
 
 

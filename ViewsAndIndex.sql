@@ -243,7 +243,7 @@ As
 	Select * from Course
 );
 
-Create or Alter Question
+
 select * from Branches_view
 select * from Track_view
 select * from Intake_view
